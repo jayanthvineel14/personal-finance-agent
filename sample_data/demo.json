@@ -1,0 +1,44 @@
+{
+  "accounts": [
+    {"name": "Everyday Chequing", "type": "chequing", "institution": "Northwind Bank", "last4": "4821", "opening_balance": "3200.00"},
+    {"name": "Rewards Visa", "type": "credit_card", "institution": "Harbour Credit Union", "last4": "9034", "opening_balance": "0.00"},
+    {"name": "High Interest Savings", "type": "savings", "institution": "Northwind Bank", "last4": "7310", "opening_balance": "8000.00"}
+  ],
+  "rules": [
+    {"pattern": "property mgmt", "category": "Housing"},
+    {"pattern": "northwind payroll", "category": "Income"},
+    {"pattern": "transfer to savings", "category": "Transfers"},
+    {"pattern": "payment received", "category": "Transfers"},
+    {"pattern": "^VISA PAYMENT", "match_type": "regex", "category": "Transfers"},
+    {"pattern": "fit club", "category": "Health"}
+  ],
+  "budgets": [
+    {"category": "Groceries", "amount": "450.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Dining", "amount": "150.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Transport", "amount": "150.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Utilities", "amount": "160.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Subscriptions", "amount": "40.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Shopping", "amount": "150.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Entertainment", "amount": "60.00", "months": ["2026-10", "2026-11"]},
+    {"category": "Health", "amount": "120.00", "months": ["2026-10", "2026-11"]}
+  ],
+  "goals": [
+    {"name": "Emergency fund", "target": "15000.00", "saved": "8000.00", "target_date": "2027-12-01", "monthly_contribution": "500.00"},
+    {"name": "Japan trip", "target": "6000.00", "saved": "1200.00", "target_date": "2027-06-01", "monthly_contribution": "300.00"},
+    {"name": "New laptop", "target": "2200.00", "saved": "2200.00"}
+  ],
+  "imports": [
+    {"account": "Everyday Chequing", "file": "statements/northwind_chequing_2026-10.csv"},
+    {"account": "Everyday Chequing", "file": "statements/northwind_chequing_2026-11.csv"},
+    {"account": "Rewards Visa", "file": "statements/harbour_visa_2026-10_2026-11.csv", "mapping": "mappings/harbour_visa.json"}
+  ],
+  "portfolio": {
+    "cash": "3000.00",
+    "holdings": "holdings.csv",
+    "targets": [
+      {"ticker": "VTI", "weight_pct": "50"},
+      {"ticker": "VXUS", "weight_pct": "30"},
+      {"ticker": "BND", "weight_pct": "20"}
+    ]
+  }
+}

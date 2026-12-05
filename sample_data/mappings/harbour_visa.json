@@ -1,0 +1,7 @@
+{
+  "date_column": "Transaction Date",
+  "description_column": "Merchant",
+  "debit_column": "Debit",
+  "credit_column": "Credit",
+  "date_format": "%m/%d/%Y"
+}

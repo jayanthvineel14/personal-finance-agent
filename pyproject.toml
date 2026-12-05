@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "personal-finance-agent"
+version = "0.1.0"
+description = "Personal finance and budget planner with an AI agent that analyses spending and proposes portfolio rebalances behind an approval gate."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vineel Jayanth" }]
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.7",
+  "httpx>=0.27",
+  "cryptography>=43",
+  "mcp>=2.0",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "bandit>=1.7.9",
+  "pip-audit>=2.7",
+]
+
+[project.scripts]
+finance-agent = "finance_agent.cli:main"
+
+[tool.setuptools]
+packages = [
+  "finance_agent",
+  "finance_agent.agent",
+  "finance_agent.api",
+  "finance_agent.categorization",
+  "finance_agent.investing",
+  "finance_agent.ledger",
+  "finance_agent.llm",
+  "finance_agent.planning",
+  "finance_agent.static",
+]
+
+[tool.setuptools.package-data]
+finance_agent = ["py.typed"]
+"finance_agent.static" = ["*.html", "*.js", "*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "C4", "RUF", "PT", "N", "PL"]
+ignore = [
+  "PLR0911",  # many small return paths read better than nested branches here
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
+  "PLR2004",  # numeric literals in finance rules are explicit by design
+  "PLR0917",
+  "N818",  # domain error names such as TradingHalted read better without a suffix
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "PLR2004", "PLC0415"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["finance_agent"]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

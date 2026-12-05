@@ -1,0 +1,91 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, security, tests and smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Mypy
+        run: mypy
+
+      - name: Bandit
+        run: bandit -c pyproject.toml -r finance_agent
+
+      - name: pip-audit
+        run: pip-audit --skip-editable
+
+      - name: Pytest
+        run: pytest -q
+
+      - name: Smoke test
+        run: bash scripts/smoke.sh
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+
+  docker:
+    name: Docker image and compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Hadolint
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile
+
+      - name: Build image
+        run: docker build --tag personal-finance-agent:local .
+
+      - name: Validate compose file
+        run: |
+          cp .env.example .env
+          docker compose config -q
+
+      - name: Run the stack and check it
+        run: |
+          {
+            echo "FINANCE_AGENT_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+            echo "FIELD_ENCRYPTION_KEY=$(python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
+          } > .env
+          docker compose up --detach --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:8000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/accounts)" = "401"
+          token="$(grep '^FINANCE_AGENT_TOKEN=' .env | cut -d= -f2-)"
+          docker compose exec -T api python -m finance_agent.cli seed-demo --sample-dir /app/sample_data
+          curl -fsS -H "Authorization: Bearer ${token}" "http://127.0.0.1:8000/api/budgets/status?month=2026-11"
+          docker compose exec -T api python -m finance_agent.cli verify-audit
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
